@@ -80,6 +80,6 @@ onAuthStateChanged(auth, async user => {
     if (p) for (const k of ["nom", "age", "gouts"]) $(k).value = p[k];
   } catch (err) { fail(err); }
 });
-</script>
+</script><script type="module" src="proches.js"></script>
 </body>
 </html>
