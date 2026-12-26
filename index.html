@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alo</title>
+<style>
+body{margin:0;background:#F1F5F3;color:#14231D;font:16px system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:24px 18px}
+form{display:flex;flex-direction:column;gap:12px}
+form[hidden]{display:none}
+input,button{font:inherit;min-height:48px;border-radius:12px;border:1px solid #6B7A74;padding:0 14px}
+button{background:#0B6B4F;color:#fff;border:0;font-weight:600}
+.s{background:#fff;color:#14231D;border:1px solid #6B7A74}
+</style>
+</head>
+<body>
+<main>
+<h1>🤙 Alo</h1>
+<p id="msg" role="status">Chargement…</p>
+<form id="auth" hidden>
+<input id="email" type="email" placeholder="E-mail" required>
+<input id="pass" type="password" placeholder="Mot de passe (6 caractères min.)" minlength="6" required>
+<button value="login">Se connecter</button>
+<button value="signup" class="s">Créer un compte</button>
+</form>
+<form id="profil" hidden>
+<input id="nom" placeholder="Prénom" maxlength="30" required>
+<input id="age" type="number" placeholder="Âge (18 ans minimum)" min="18" max="100" required>
+<input id="gouts" placeholder="Centres d’intérêt" maxlength="100" required>
+<button>Enregistrer</button>
+<button type="button" id="out" class="s">Se déconnecter</button>
+</form>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyAa5_ws-J4VGOvDyge4-106LJui_CbgLCk",
+  authDomain: "allo-193da.firebaseapp.com",
+  projectId: "allo-193da",
+  storageBucket: "allo-193da.firebasestorage.app",
+  messagingSenderId: "15697937733",
+  appId: "1:15697937733:web:9c32f57499baf5eaf66a2c"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const say = t => $("msg").textContent = t;
+const fail = e => say("Erreur : " + (e.code || e.message));
+
+$("auth").onsubmit = e => {
+  e.preventDefault();
+  say("Patientez…");
+  const f = e.submitter.value === "signup" ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
+  f(auth, $("email").value, $("pass").value).catch(fail);
+};
+$("profil").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await setDoc(doc(db, "users", auth.currentUser.uid), {
+      nom: $("nom").value.trim(),
+      age: Number($("age").value),
+      gouts: $("gouts").value.trim()
+    });
+    say("Profil enregistré ✅");
+  } catch (err) { fail(err); }
+};
+$("out").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+  $("auth").hidden = !!user;
+  $("profil").hidden = !user;
+  $("profil").reset();
+  say(user ? "Votre profil" : "Bienvenue");
+  if (!user) return;
+  try {
+    const p = (await getDoc(doc(db, "users", user.uid))).data();
+    if (p) for (const k of ["nom", "age", "gouts"]) $(k).value = p[k];
+  } catch (err) { fail(err); }
+});
+</script>
+</body>
+</html>
