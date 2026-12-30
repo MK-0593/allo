@@ -43,3 +43,4 @@ onAuthStateChanged(auth, async user => {
   try { show((await getDoc(ref())).data()?.data); }
   catch (e) { info.textContent = "Erreur : " + (e.code || e.message); }
 });
+
