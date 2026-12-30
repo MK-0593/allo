@@ -1,3 +1,4 @@
+import "./photo.js";
 const main = document.querySelector("main");
 
 const css = document.createElement("style");
