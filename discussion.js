@@ -82,6 +82,7 @@ function draw() {
   all.forEach(c => {
     if (blocked.has(c.id)) return;
     const line = make(people, "p", c.nom + " ");
+    line.dataset.uid = c.id;
     if (c.ok) make(line, "button", "Discuter", () => open(c));
     make(line, "button", "Bloquer", () => block(c));
     make(line, "button", "Signaler", () => report(c));
