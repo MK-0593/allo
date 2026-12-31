@@ -1,3 +1,4 @@
+import "./avatars.js";
 import "./photo.js";
 const main = document.querySelector("main");
 
