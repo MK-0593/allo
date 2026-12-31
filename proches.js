@@ -64,6 +64,7 @@ function search() {
         if (d.id === uid || k > 2) return;
         const line = make(list, "p", x.nom + ", " + x.age + " ans · " + x.gouts + " · " + (k < 1 ? "à moins de 1 km" : "à environ 1 à 2 km") + " ");
         make(line, "button", "Inviter", () => invite(d.id, x.nom));
+        line.dataset.uid = d.id;
       });
       info.textContent = "Vous êtes visible (1 heure). Personnes trouvées : " + list.children.length;
     } catch (e) { fail(e); }
